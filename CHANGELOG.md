@@ -2,6 +2,8 @@
 
 ## 0.1.1 (unreleased)
 
+- Open each file in the same editor as the Explorer does: images in the image preview, notebooks in the notebook editor, and other files in their custom editors. Before, images did not open and SVG files and notebooks opened as text (#10).
+
 ## 0.1.0
 
 First release.
