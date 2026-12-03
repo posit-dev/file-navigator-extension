@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.1.2 (unreleased)
+
 ## 0.1.1
 
 - Open each file in the same editor as the Explorer does: images in the image preview, notebooks in the notebook editor, and other files in their custom editors. Before, images did not open and SVG files and notebooks opened as text (#10).
