@@ -3,6 +3,7 @@ import * as path from "path";
 
 import * as vscode from "vscode";
 
+import { openFile } from "./openFile";
 import {
 	FILE_ACTIONS,
 	type BreadcrumbSegment,
@@ -382,12 +383,11 @@ class FileNavigatorViewProvider implements vscode.WebviewViewProvider {
 					return;
 				}
 				try {
-					await vscode.window.showTextDocument(
-						parsed,
-						msg.toSide ? { viewColumn: vscode.ViewColumn.Beside } : undefined,
+					await openFile(parsed, { toSide: msg.toSide });
+				} catch (e: unknown) {
+					vscode.window.showErrorMessage(
+						`Could not open '${path.posix.basename(parsed.path)}': ${errorMessage(e)}`,
 					);
-				} catch {
-					// File may not be openable as text
 				}
 				break;
 			}
@@ -528,7 +528,7 @@ class FileNavigatorViewProvider implements vscode.WebviewViewProvider {
 				await vscode.workspace.fs.createDirectory(target);
 			} else {
 				await vscode.workspace.fs.writeFile(target, new Uint8Array());
-				await vscode.window.showTextDocument(target, { preview: false });
+				await openFile(target, { preview: false });
 			}
 		} catch (e: unknown) {
 			vscode.window.showErrorMessage(`Could not create '${name}': ${errorMessage(e)}`);

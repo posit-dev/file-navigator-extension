@@ -25,9 +25,11 @@ file-navigator-extension/
 │   └── icon.png             # Marketplace icon (256×256): rsvg-convert -w 256 -h 256 images/icon-marketplace.svg -o images/icon.png
 └── src/
     ├── extension.ts         # Backend: WebviewViewProvider, message handling, file watcher, file operations
+    ├── openFile.ts          # Opens a file with `vscode.open`, so it gets the same editor as in the Explorer
     ├── protocol.ts          # Types shared by backend and frontend (DirectoryEntry, BreadcrumbSegment, FileAction)
     ├── test/
     │   ├── extension.test.ts # Integration tests (Mocha TDD UI, run inside VS Code)
+    │   ├── openFile.test.ts # Integration tests: images, SVG, and notebooks open in their own editors
     │   ├── treeLayout.test.ts # Unit tests for layoutTree (sorting, nesting, hidden files)
     │   └── format.test.ts   # Unit tests for size and date formatting
     └── frontend/
@@ -71,6 +73,7 @@ The backend is authoritative for all navigation logic. The frontend never parses
 - Reads directories via `vscode.workspace.fs.readDirectory()` + `stat()` for size/mtime
 - Computes entry URIs, parent URI, and breadcrumb segments (the user's home folder is labeled `~`)
 - Validates all incoming messages before processing, including every file name; builds target URIs itself
+- Opens files with `vscode.open` (in `openFile.ts`), never `showTextDocument`, so images, notebooks, and custom editors open as they do from the Explorer
 - File operations: rename via `WorkspaceEdit.renameFile` (open editors follow); create opens new files; delete confirms, uses the Trash, and asks again before deleting permanently if that fails. After each mutation it posts `directoryChanged` for the parent folder, even on failure (that reverts a rename the list already showed)
 - Watches the current directory, plus the folders expanded in the tree (`watchDirectories`), each with `RelativePattern(uri, "*")` (create/delete events only, 300ms debounce, tolerates watcher creation failures)
 - Backend state (`currentUri`, root watcher) updates only after a successful read
