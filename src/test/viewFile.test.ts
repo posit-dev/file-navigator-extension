@@ -27,7 +27,7 @@ suite("capabilities and Open With", () => {
 		assert.strictEqual((await detectCapabilities()).viewer, false);
 	});
 
-	test("openInViewer previews the file uri", async () => {
+	test("openInViewer serves every local file through previewHtml", async () => {
 		const urls: unknown[] = [];
 		const htmlPaths: unknown[] = [];
 		const api = {
@@ -37,15 +37,27 @@ suite("capabilities and Open With", () => {
 			},
 		} as unknown as PositronApi;
 
-		const pdf = vscode.Uri.file("/tmp/viewer/page.pdf");
-		await openInViewer(pdf, api);
-		assert.deepStrictEqual(urls, [pdf]);
-		assert.deepStrictEqual(htmlPaths, []);
-
-		// A local HTML file goes through previewHtml, which serves it with its relative resources.
+		// Positron's proxy serves the file over http, so it loads outside trusted folders and in a
+		// browser, where a file: URL would point at the user's machine rather than the server.
 		const html = vscode.Uri.file("/tmp/viewer/page.html");
+		const pdf = vscode.Uri.file("/tmp/viewer/page.pdf");
 		await openInViewer(html, api);
-		assert.deepStrictEqual(htmlPaths, [html.fsPath]);
-		assert.deepStrictEqual(urls, [pdf]);
+		await openInViewer(pdf, api);
+		assert.deepStrictEqual(htmlPaths, [html.fsPath, pdf.fsPath]);
+		assert.deepStrictEqual(urls, []);
+	});
+
+	test("openInViewer refuses files the proxy can't read", async () => {
+		const calls: unknown[] = [];
+		const api = {
+			window: {
+				previewUrl: (url: vscode.Uri) => calls.push(url),
+				previewHtml: (path: string) => calls.push(path),
+			},
+		} as unknown as PositronApi;
+
+		const remote = vscode.Uri.parse("vscode-remote://ssh-remote+host/home/me/page.html");
+		await assert.rejects(openInViewer(remote, api), /vscode-remote/);
+		assert.deepStrictEqual(calls, []);
 	});
 });
