@@ -4,9 +4,9 @@ import * as path from "path";
 import * as vscode from "vscode";
 
 import { detectCapabilities } from "./capabilities";
-import { openFile } from "./openFile";
+import { openFile, openWith } from "./openFile";
 import { getPositronApi } from "./positron";
-import { openInViewer, openWith } from "./viewFile";
+import { openInViewer } from "./viewer";
 import {
 	FILE_ACTIONS,
 	type BreadcrumbSegment,

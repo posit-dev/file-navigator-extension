@@ -25,15 +25,15 @@ file-navigator-extension/
 │   └── icon.png             # Marketplace icon (256×256): rsvg-convert -w 256 -h 256 images/icon-marketplace.svg -o images/icon.png
 └── src/
     ├── extension.ts         # Backend: WebviewViewProvider, message handling, file watcher, file operations
-    ├── openFile.ts          # Opens a file with `vscode.open`, so it gets the same editor as in the Explorer
+    ├── openFile.ts          # Opens a file with `vscode.open`, so it gets the same editor as in the Explorer; openWith runs the Explorer's Open With… picker
     ├── capabilities.ts      # detectCapabilities(): what the host offers (Open With…, Positron's Viewer), sent in initialDirectory
-    ├── viewFile.ts          # openWith (VS Code's Open With… picker) and openInViewer (Positron's Viewer)
+    ├── viewer.ts            # openInViewer: shows a file in Positron's Viewer through Positron's proxy
     ├── positron.ts          # getPositronApi(): the Positron API through the injected global, or undefined in VS Code
     ├── protocol.ts          # Types shared by backend and frontend (DirectoryEntry, BreadcrumbSegment, FileAction)
     ├── test/
     │   ├── extension.test.ts # Integration tests (Mocha TDD UI, run inside VS Code)
-    │   ├── openFile.test.ts # Integration tests: images, SVG, and notebooks open in their own editors
-    │   ├── viewFile.test.ts # Integration tests: capabilities, Open With…, Open in Viewer (stub Positron API)
+    │   ├── openFile.test.ts # Integration tests: images, SVG, and notebooks open in their own editors; Open With…
+    │   ├── viewer.test.ts   # Integration tests: capabilities, Open in Viewer (stub Positron API)
     │   ├── treeLayout.test.ts # Unit tests for layoutTree (sorting, nesting, hidden files)
     │   └── format.test.ts   # Unit tests for size and date formatting
     └── frontend/

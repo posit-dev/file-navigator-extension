@@ -5,7 +5,7 @@ import * as path from "node:path";
 
 import * as vscode from "vscode";
 
-import { openFile } from "../openFile";
+import { openFile, openWith } from "../openFile";
 
 // A 1×1 transparent PNG.
 const PNG_BYTES = Buffer.from(
@@ -100,5 +100,16 @@ suite("openFile", () => {
 		const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
 		assert.ok(tab);
 		assert.strictEqual(tab.isPreview, false);
+	});
+});
+
+suite("openWith", () => {
+	test("openWith calls explorer.openWith with the uri", async () => {
+		const calls: unknown[][] = [];
+		const uri = vscode.Uri.file("/tmp/x.png");
+		await openWith(uri, async (...args: unknown[]) => {
+			calls.push(args);
+		});
+		assert.deepStrictEqual(calls, [["explorer.openWith", uri]]);
 	});
 });

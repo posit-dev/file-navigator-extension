@@ -2,16 +2,6 @@ import * as vscode from "vscode";
 
 import type { PositronApi } from "./positron";
 
-type Exec = (command: string, ...args: unknown[]) => PromiseLike<unknown>;
-
-/** Opens VS Code's "Open With…" picker for the file, as the Explorer's menu does. */
-export async function openWith(
-	uri: vscode.Uri,
-	exec: Exec = vscode.commands.executeCommand,
-): Promise<void> {
-	await exec("explorer.openWith", uri);
-}
-
 /**
  * Shows the file in Positron's Viewer. Every file goes through `previewHtml`: Positron's proxy
  * serves it, and the files next to it, over http. A `file:` URL through `previewUrl` would fail in
