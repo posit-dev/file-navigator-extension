@@ -83,6 +83,9 @@ export function entryMenu(entry: DirectoryEntry, c: MenuCommands): MenuSection[]
 					...(c.capabilities.openWith
 						? [{ id: "openWith", label: "Open With…", onSelect: run("openWith") }]
 						: []),
+					...(c.capabilities.viewer
+						? [{ id: "openInViewer", label: "Open in Viewer", onSelect: run("openInViewer") }]
+						: []),
 				],
 		[
 			{

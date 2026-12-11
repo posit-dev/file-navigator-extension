@@ -5,7 +5,8 @@ import * as vscode from "vscode";
 
 import { detectCapabilities } from "./capabilities";
 import { openFile } from "./openFile";
-import { openWith } from "./viewFile";
+import { getPositronApi } from "./positron";
+import { openInViewer, openWith } from "./viewFile";
 import {
 	FILE_ACTIONS,
 	type BreadcrumbSegment,
@@ -76,8 +77,9 @@ function actionVerb(action: FileAction): string {
 		case "delete":
 			return "delete";
 		case "openWith":
-		case "openInViewer":
 			return "open";
+		case "openInViewer":
+			return "open in the Viewer";
 	}
 }
 
@@ -463,6 +465,14 @@ class FileNavigatorViewProvider implements vscode.WebviewViewProvider {
 				case "openWith":
 					await openWith(uri);
 					break;
+				case "openInViewer": {
+					const api = getPositronApi();
+					if (!api) {
+						throw new Error("The Viewer is available only in Positron.");
+					}
+					await openInViewer(uri, api);
+					break;
+				}
 			}
 		} catch (e: unknown) {
 			vscode.window.showErrorMessage(
