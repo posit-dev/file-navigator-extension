@@ -3,7 +3,7 @@
 ## 0.1.2 (unreleased)
 
 - Add **Open With…** to a file's menu, to pick the editor to open the file in (#12).
-- Add **Open in Viewer** to a file's menu in Positron, to show the file in the Viewer pane (#12).
+- Add **Open in Viewer** to an HTML file's menu in Positron, to show the file in the Viewer pane (#12).
 
 ## 0.1.1
 

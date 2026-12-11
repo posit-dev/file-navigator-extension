@@ -9,7 +9,7 @@ File Navigator is a file browser for [Positron](https://positron.posit.co/) and 
 - **Size and date modified**: sort by name, size, or date modified with the column headers. Drag a column edge to change its width. Right-click a column header to show or hide columns. When the view is narrow, columns hide automatically.
 - **Filter**: type in the filter box to show only the files that match.
 - **File operations**: right-click a file or folder to open it, open it to the side, rename, duplicate, or delete it, copy its path, reveal it in your file manager, or open a terminal there. Right-click the empty space below the files to make a new file or folder.
-- **Open With and the Viewer**: right-click a file and choose **Open With…** to pick the editor to open it in. In Positron, choose **Open in Viewer** to show the file in the Viewer pane.
+- **Open With and the Viewer**: right-click a file and choose **Open With…** to pick the editor to open it in. In Positron, right-click an HTML file and choose **Open in Viewer** to show it in the Viewer pane.
 - **View options**: the More Actions (…) menu lets you put folders first or mix them with files, show or hide hidden files (names that start with `.`), and collapse all folders in the tree.
 - **Live updates**: the view updates automatically when files are created or deleted in the folders you can see. Use the Refresh button to update it yourself.
 

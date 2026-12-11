@@ -27,7 +27,7 @@ file-navigator-extension/
     ├── extension.ts         # Backend: WebviewViewProvider, message handling, file watcher, file operations
     ├── openFile.ts          # Opens a file with `vscode.open`, so it gets the same editor as in the Explorer; openWith runs the Explorer's Open With… picker
     ├── capabilities.ts      # detectCapabilities(): what the host offers (Open With…, Positron's Viewer), sent in initialDirectory
-    ├── viewer.ts            # openInViewer: shows a file in Positron's Viewer through Positron's proxy
+    ├── viewer.ts            # openInViewer: shows an HTML file in Positron's Viewer through Positron's proxy
     ├── positron.ts          # getPositronApi(): the Positron API through the injected global, or undefined in VS Code
     ├── protocol.ts          # Types shared by backend and frontend (DirectoryEntry, BreadcrumbSegment, FileAction)
     ├── test/
@@ -115,7 +115,7 @@ Webview → Extension:
   { type: "openFile", uri: string, toSide?: boolean }
   { type: "fileAction", action: FileAction, uri: string }
       // reveal | openTerminal | findInFolder | copyPath | copyRelativePath | copyName | duplicate | delete
-      // | openWith | openInViewer (files only, offered when the host's capabilities allow)
+      // | openWith | openInViewer (files only, offered when the host's capabilities allow; openInViewer for HTML only, isHtmlFile)
   { type: "rename", uri: string, newName: string }
   { type: "create", parentUri: string, name: string, kind: "file" | "directory" }
 

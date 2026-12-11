@@ -48,3 +48,26 @@ export type Capabilities = {
 	download: boolean;
 	clipboard: boolean;
 };
+
+/** The extensions of VS Code's HTML language: Positron's Explorer offers Open in Viewer for these. */
+const HTML_EXTENSIONS = [
+	".html",
+	".htm",
+	".shtml",
+	".xhtml",
+	".xht",
+	".mdoc",
+	".jsp",
+	".asp",
+	".aspx",
+	".jshtm",
+	".volt",
+	".ejs",
+	".rhtml",
+];
+
+/** Whether a file name is HTML, so Open in Viewer can show it. */
+export function isHtmlFile(name: string): boolean {
+	const lower = name.toLowerCase();
+	return HTML_EXTENSIONS.some((ext) => lower.endsWith(ext));
+}

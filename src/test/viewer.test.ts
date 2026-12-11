@@ -7,6 +7,7 @@ import * as vscode from "vscode";
 
 import { detectCapabilities } from "../capabilities";
 import type { PositronApi } from "../positron";
+import { isHtmlFile } from "../protocol";
 import { openInViewer } from "../viewer";
 
 suite("capabilities and the Viewer", () => {
@@ -21,7 +22,7 @@ suite("capabilities and the Viewer", () => {
 		assert.strictEqual((await detectCapabilities()).viewer, false);
 	});
 
-	test("openInViewer serves every local file through previewHtml", async () => {
+	test("openInViewer serves an HTML file through previewHtml", async () => {
 		const dir = await fs.mkdtemp(path.join(os.tmpdir(), "file-navigator-viewer-"));
 		await fs.writeFile(path.join(dir, "page.html"), "<h1>hi</h1>");
 		await fs.writeFile(path.join(dir, "page.pdf"), "%PDF-1.4");
@@ -40,8 +41,10 @@ suite("capabilities and the Viewer", () => {
 		const pdf = vscode.Uri.file(path.join(dir, "page.pdf"));
 		try {
 			await openInViewer(html, api);
-			await openInViewer(pdf, api);
-			assert.deepStrictEqual(htmlPaths, [html.fsPath, pdf.fsPath]);
+			assert.deepStrictEqual(htmlPaths, [html.fsPath]);
+			// Like Positron's Explorer, the Viewer is only for HTML.
+			await assert.rejects(openInViewer(pdf, api), /HTML/);
+			assert.deepStrictEqual(htmlPaths, [html.fsPath]);
 			assert.deepStrictEqual(urls, []);
 		} finally {
 			await fs.rm(dir, { recursive: true, force: true });
@@ -58,7 +61,7 @@ suite("capabilities and the Viewer", () => {
 			},
 		} as unknown as PositronApi;
 
-		const gone = vscode.Uri.file(path.join(os.tmpdir(), "file-navigator-viewer-gone", "page.pdf"));
+		const gone = vscode.Uri.file(path.join(os.tmpdir(), "file-navigator-viewer-gone", "page.html"));
 		await assert.rejects(openInViewer(gone, api));
 		assert.deepStrictEqual(calls, []);
 	});
@@ -75,5 +78,14 @@ suite("capabilities and the Viewer", () => {
 		const remote = vscode.Uri.parse("vscode-remote://ssh-remote+host/home/me/page.html");
 		await assert.rejects(openInViewer(remote, api), /vscode-remote/);
 		assert.deepStrictEqual(calls, []);
+	});
+
+	test("isHtmlFile matches the extensions of VS Code's HTML language", () => {
+		for (const name of ["a.html", "a.HTM", "a.xhtml", "a.shtml", "a.aspx", "a.ejs", "a.rhtml"]) {
+			assert.strictEqual(isHtmlFile(name), true, name);
+		}
+		for (const name of ["a.pdf", "a.zip", "a.txt", "html", ".html.bak", "a.htmlx"]) {
+			assert.strictEqual(isHtmlFile(name), false, name);
+		}
 	});
 });
