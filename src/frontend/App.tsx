@@ -1,7 +1,7 @@
 import { CornerLeftUp, Ellipsis, House, RefreshCw } from "lucide-react";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 
-import type { FileAction } from "../protocol";
+import type { Capabilities, FileAction } from "../protocol";
 import { Breadcrumb } from "./Breadcrumb";
 import { type ColumnSettings, columnMenuItems, parseColumnSettings } from "./columns";
 import { viewMenu } from "./contextMenus";
@@ -44,6 +44,13 @@ function savedState(): {
 	};
 }
 
+const NO_CAPABILITIES: Capabilities = {
+	openWith: false,
+	viewer: false,
+	download: false,
+	clipboard: false,
+};
+
 export function App() {
 	const [saved] = useState(savedState);
 	const [mode, setMode] = useState<ViewMode>(saved.mode);
@@ -52,6 +59,7 @@ export function App() {
 	const [showHidden, setShowHidden] = useState<boolean>(saved.showHidden);
 	// Where the view starts and the Home button goes: the workspace folder, else the home directory.
 	const [home, setHome] = useState<{ uri: string; isWorkspace: boolean } | null>(null);
+	const [capabilities, setCapabilities] = useState<Capabilities>(NO_CAPABILITIES);
 	const [currentUri, setCurrentUri] = useState<string>("");
 	const [entries, setEntries] = useState<DirectoryEntry[]>([]);
 	// Contents of folders loaded in the tree, by URI. Kept across root changes: moving the root
@@ -155,6 +163,7 @@ export function App() {
 			switch (msg.type) {
 				case "initialDirectory":
 					setHome({ uri: msg.uri, isWorkspace: msg.isWorkspace });
+					setCapabilities(msg.capabilities);
 					navigate(msg.uri);
 					break;
 				case "directoryContents": {
@@ -257,6 +266,7 @@ export function App() {
 				onNavigate={navigate}
 				onNavigateUp={navigateUp}
 				actions={actions}
+				capabilities={capabilities}
 			/>
 			{menu && (
 				<Menu

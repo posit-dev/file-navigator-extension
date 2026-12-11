@@ -3,7 +3,10 @@ import * as path from "path";
 
 import * as vscode from "vscode";
 
-import { openFile } from "./openFile";
+import { detectCapabilities } from "./capabilities";
+import { openFile, openWith } from "./openFile";
+import { getPositronApi } from "./positron";
+import { openInViewer } from "./viewer";
 import {
 	FILE_ACTIONS,
 	type BreadcrumbSegment,
@@ -73,6 +76,10 @@ function actionVerb(action: FileAction): string {
 			return "duplicate";
 		case "delete":
 			return "delete";
+		case "openWith":
+			return "open";
+		case "openInViewer":
+			return "open in the Viewer";
 	}
 }
 
@@ -286,6 +293,7 @@ class FileNavigatorViewProvider implements vscode.WebviewViewProvider {
 					type: "initialDirectory",
 					uri: uri.toString(),
 					isWorkspace: folder !== undefined,
+					capabilities: await detectCapabilities(),
 				});
 				break;
 			}
@@ -454,6 +462,17 @@ class FileNavigatorViewProvider implements vscode.WebviewViewProvider {
 					await this.delete(uri, name);
 					this.notifyChanged(webview, parentOf(uri));
 					break;
+				case "openWith":
+					await openWith(uri);
+					break;
+				case "openInViewer": {
+					const api = getPositronApi();
+					if (!api) {
+						throw new Error("The Viewer is available only in Positron.");
+					}
+					await openInViewer(uri, api);
+					break;
+				}
 			}
 		} catch (e: unknown) {
 			vscode.window.showErrorMessage(

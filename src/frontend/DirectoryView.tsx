@@ -12,7 +12,7 @@ import {
 	useState,
 } from "react";
 
-import type { FileAction } from "../protocol";
+import type { Capabilities, FileAction } from "../protocol";
 import {
 	ColumnHeader,
 	type ColumnSettings,
@@ -98,6 +98,7 @@ type DirectoryViewProps = {
 	onNavigate: (uri: string) => void;
 	onNavigateUp: () => void;
 	actions: FileActions;
+	capabilities: Capabilities;
 };
 
 const ROW_HEIGHT = 22;
@@ -153,6 +154,7 @@ export function DirectoryView({
 	onNavigate,
 	onNavigateUp,
 	actions,
+	capabilities,
 }: DirectoryViewProps) {
 	// The entries by tree path (and back), read by the decoration renderer and event handlers (the
 	// tree's options are fixed when the model is created, so it reads the current ones through refs).
@@ -447,6 +449,7 @@ export function DirectoryView({
 		rename: startRename,
 		create: startCreate,
 		refresh: actions.refresh,
+		capabilities,
 	};
 
 	// A file opens on click, and `..` goes up. A folder in the list opens on click; in the tree a
