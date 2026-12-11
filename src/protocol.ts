@@ -24,7 +24,9 @@ export type FileAction =
 	| "copyRelativePath"
 	| "copyName"
 	| "duplicate"
-	| "delete";
+	| "delete"
+	| "openWith"
+	| "openInViewer";
 
 export const FILE_ACTIONS: readonly FileAction[] = [
 	"reveal",
@@ -35,4 +37,14 @@ export const FILE_ACTIONS: readonly FileAction[] = [
 	"copyName",
 	"duplicate",
 	"delete",
+	"openWith",
+	"openInViewer",
 ];
+
+/** What the host can do; the menus offer only what works. */
+export type Capabilities = {
+	openWith: boolean;
+	viewer: boolean;
+	download: boolean;
+	clipboard: boolean;
+};

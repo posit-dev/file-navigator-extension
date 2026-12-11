@@ -3,7 +3,9 @@ import * as path from "path";
 
 import * as vscode from "vscode";
 
+import { detectCapabilities } from "./capabilities";
 import { openFile } from "./openFile";
+import { openWith } from "./viewFile";
 import {
 	FILE_ACTIONS,
 	type BreadcrumbSegment,
@@ -73,6 +75,9 @@ function actionVerb(action: FileAction): string {
 			return "duplicate";
 		case "delete":
 			return "delete";
+		case "openWith":
+		case "openInViewer":
+			return "open";
 	}
 }
 
@@ -286,6 +291,7 @@ class FileNavigatorViewProvider implements vscode.WebviewViewProvider {
 					type: "initialDirectory",
 					uri: uri.toString(),
 					isWorkspace: folder !== undefined,
+					capabilities: await detectCapabilities(),
 				});
 				break;
 			}
@@ -453,6 +459,9 @@ class FileNavigatorViewProvider implements vscode.WebviewViewProvider {
 				case "delete":
 					await this.delete(uri, name);
 					this.notifyChanged(webview, parentOf(uri));
+					break;
+				case "openWith":
+					await openWith(uri);
 					break;
 			}
 		} catch (e: unknown) {
