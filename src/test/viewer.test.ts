@@ -80,11 +80,11 @@ suite("capabilities and the Viewer", () => {
 		assert.deepStrictEqual(calls, []);
 	});
 
-	test("isHtmlFile matches the extensions of VS Code's HTML language", () => {
-		for (const name of ["a.html", "a.HTM", "a.xhtml", "a.shtml", "a.aspx", "a.ejs", "a.rhtml"]) {
+	test("isHtmlFile matches .html and .htm", () => {
+		for (const name of ["a.html", "a.HTM", "a.b.Html"]) {
 			assert.strictEqual(isHtmlFile(name), true, name);
 		}
-		for (const name of ["a.pdf", "a.zip", "a.txt", "html", ".html.bak", "a.htmlx"]) {
+		for (const name of ["a.pdf", "a.zip", "a.txt", "html", ".html.bak", "a.htmlx", "a.xhtml"]) {
 			assert.strictEqual(isHtmlFile(name), false, name);
 		}
 	});
