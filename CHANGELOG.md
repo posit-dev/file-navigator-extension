@@ -2,6 +2,9 @@
 
 ## 0.1.2 (unreleased)
 
+- Add **Open With…** to a file's menu, to pick the editor to open the file in (#12).
+- Add **Open in Viewer** to a file's menu in Positron, to show the file in the Viewer pane (#12).
+
 ## 0.1.1
 
 - Open each file in the same editor as the Explorer does: images in the image preview, notebooks in the notebook editor, and other files in their custom editors. Before, images did not open and SVG files and notebooks opened as text (#10).

@@ -26,10 +26,14 @@ file-navigator-extension/
 └── src/
     ├── extension.ts         # Backend: WebviewViewProvider, message handling, file watcher, file operations
     ├── openFile.ts          # Opens a file with `vscode.open`, so it gets the same editor as in the Explorer
+    ├── capabilities.ts      # detectCapabilities(): what the host offers (Open With…, Positron's Viewer), sent in initialDirectory
+    ├── viewFile.ts          # openWith (VS Code's Open With… picker) and openInViewer (Positron's Viewer)
+    ├── positron.ts          # getPositronApi(): the Positron API through the injected global, or undefined in VS Code
     ├── protocol.ts          # Types shared by backend and frontend (DirectoryEntry, BreadcrumbSegment, FileAction)
     ├── test/
     │   ├── extension.test.ts # Integration tests (Mocha TDD UI, run inside VS Code)
     │   ├── openFile.test.ts # Integration tests: images, SVG, and notebooks open in their own editors
+    │   ├── viewFile.test.ts # Integration tests: capabilities, Open With…, Open in Viewer (stub Positron API)
     │   ├── treeLayout.test.ts # Unit tests for layoutTree (sorting, nesting, hidden files)
     │   └── format.test.ts   # Unit tests for size and date formatting
     └── frontend/
@@ -111,11 +115,13 @@ Webview → Extension:
   { type: "openFile", uri: string, toSide?: boolean }
   { type: "fileAction", action: FileAction, uri: string }
       // reveal | openTerminal | findInFolder | copyPath | copyRelativePath | copyName | duplicate | delete
+      // | openWith | openInViewer (files only, offered when the host's capabilities allow)
   { type: "rename", uri: string, newName: string }
   { type: "create", parentUri: string, name: string, kind: "file" | "directory" }
 
 Extension → Webview:
   { type: "initialDirectory", uri: string, isWorkspace: boolean }  // also the Home button's target
+      // also capabilities: { openWith, viewer, download, clipboard }; the menus offer only what's true
   { type: "directoryContents", requestId, uri, entries, parentUri, breadcrumbs }
   { type: "directoryError", requestId, uri, error }
   { type: "childrenContents", uri, entries }
@@ -136,3 +142,4 @@ Extension → Webview:
 - **Per-directory watchers**: only watches the viewed directory and expanded tree folders; create/delete events only (no change events since we display size/mtime from the initial stat, not live updates). Manual refresh as fallback.
 - **On/off setting**: `fileNavigator.enabled` (default `true`) is the view's `when` clause in `package.json`, so turning it off hides the view and its activity bar container with no code involved. Hiding the view disposes the webview, which disposes its watchers. Posit Workbench is expected to override the default to `false`.
 - **Self-contained**: no dependencies on other packages in this monorepo
+  - Exception: `@posit-dev/positron` is a devDependency for types only. `src/positron.ts` detects Positron at runtime through the global `acquirePositronApi` it injects (what the package's `tryAcquirePositronApi()` does), so nothing from the package is bundled; in VS Code the Positron-only items (Open in Viewer) are hidden.
