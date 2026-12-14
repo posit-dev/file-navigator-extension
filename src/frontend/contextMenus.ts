@@ -1,7 +1,7 @@
 // The list's menus: context menus for an entry and for the empty space below the rows (the
 // folder), and the toolbar's "…" menu.
 // Labels and shortcut hints follow the OS, as VS Code's own menus do.
-import type { FileAction } from "../protocol";
+import { type Capabilities, type FileAction, isHtmlFile } from "../protocol";
 import type { MenuItem, MenuSection } from "./Menu";
 import type { DirectoryEntry, ViewMode } from "./types";
 
@@ -51,6 +51,7 @@ export type MenuCommands = {
 	/** Starts creating a file or folder beside the entry, or in it if it's an expanded folder. */
 	create: (kind: "file" | "directory", near: DirectoryEntry | undefined) => void;
 	refresh: () => void;
+	capabilities: Capabilities;
 };
 
 export function entryMenu(entry: DirectoryEntry, c: MenuCommands): MenuSection[] {
@@ -79,6 +80,12 @@ export function entryMenu(entry: DirectoryEntry, c: MenuCommands): MenuSection[]
 						shortcut: shortcut("⌃↵", "Ctrl+Enter"),
 						onSelect: () => c.open(entry, true),
 					},
+					...(c.capabilities.openWith
+						? [{ id: "openWith", label: "Open With…", onSelect: run("openWith") }]
+						: []),
+					...(c.capabilities.viewer && isHtmlFile(entry.name)
+						? [{ id: "openInViewer", label: "Open in Viewer", onSelect: run("openInViewer") }]
+						: []),
 				],
 		[
 			{

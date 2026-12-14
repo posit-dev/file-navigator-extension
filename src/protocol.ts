@@ -24,7 +24,9 @@ export type FileAction =
 	| "copyRelativePath"
 	| "copyName"
 	| "duplicate"
-	| "delete";
+	| "delete"
+	| "openWith"
+	| "openInViewer";
 
 export const FILE_ACTIONS: readonly FileAction[] = [
 	"reveal",
@@ -35,4 +37,26 @@ export const FILE_ACTIONS: readonly FileAction[] = [
 	"copyName",
 	"duplicate",
 	"delete",
+	"openWith",
+	"openInViewer",
 ];
+
+/** What the host can do; the menus offer only what works. */
+export type Capabilities = {
+	openWith: boolean;
+	viewer: boolean;
+	download: boolean;
+	clipboard: boolean;
+};
+
+/**
+ * HTML files, for Open in Viewer. Positron's Explorer offers it for every extension of VS Code's
+ * HTML language (`.xhtml`, `.aspx`, `.ejs`, …); this starts with the common two.
+ */
+const HTML_EXTENSIONS = [".html", ".htm"];
+
+/** Whether a file name is HTML, so Open in Viewer can show it. */
+export function isHtmlFile(name: string): boolean {
+	const lower = name.toLowerCase();
+	return HTML_EXTENSIONS.some((ext) => lower.endsWith(ext));
+}
