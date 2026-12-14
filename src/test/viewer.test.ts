@@ -18,6 +18,13 @@ suite("capabilities and the Viewer", () => {
 		);
 	});
 
+	test("detectCapabilities reports no openWith when the commands can't be listed", async () => {
+		// While the host starts, getCommands can reject; the view must still get its first folder.
+		const capabilities = await detectCapabilities(() => Promise.reject(new Error("not ready")));
+		assert.strictEqual(capabilities.openWith, false);
+		assert.strictEqual(capabilities.viewer, false);
+	});
+
 	test("viewer capability is false outside Positron", async () => {
 		assert.strictEqual((await detectCapabilities()).viewer, false);
 	});
