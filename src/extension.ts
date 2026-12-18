@@ -127,6 +127,15 @@ function isValidName(name: string): boolean {
 	return name.trim() !== "" && name !== "." && name !== ".." && !/[/\\\0]/.test(name);
 }
 
+/**
+ * Whether `revealFileInOS` can show the files: only in the desktop app, on the machine they're on.
+ * In a browser (Posit Workbench, say) the command isn't registered; in a remote window (SSH, a
+ * container) the files aren't on the machine whose file manager it would open.
+ */
+function canRevealInOS(): boolean {
+	return vscode.env.uiKind !== vscode.UIKind.Web && vscode.env.remoteName === undefined;
+}
+
 function parentOf(uri: vscode.Uri): vscode.Uri {
 	return uri.with({ path: path.posix.dirname(uri.path) });
 }
@@ -286,6 +295,7 @@ class FileNavigatorViewProvider implements vscode.WebviewViewProvider {
 					type: "initialDirectory",
 					uri: uri.toString(),
 					isWorkspace: folder !== undefined,
+					canReveal: canRevealInOS(),
 				});
 				break;
 			}
@@ -423,6 +433,7 @@ class FileNavigatorViewProvider implements vscode.WebviewViewProvider {
 		try {
 			switch (action) {
 				case "reveal":
+					if (!canRevealInOS()) throw new Error("not available in a browser or remote window");
 					await vscode.commands.executeCommand("revealFileInOS", uri);
 					break;
 				case "openTerminal": {

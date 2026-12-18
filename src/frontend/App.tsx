@@ -51,7 +51,11 @@ export function App() {
 	const [foldersFirst, setFoldersFirst] = useState<boolean>(saved.foldersFirst);
 	const [showHidden, setShowHidden] = useState<boolean>(saved.showHidden);
 	// Where the view starts and the Home button goes: the workspace folder, else the home directory.
-	const [home, setHome] = useState<{ uri: string; isWorkspace: boolean } | null>(null);
+	const [home, setHome] = useState<{
+		uri: string;
+		isWorkspace: boolean;
+		canReveal: boolean;
+	} | null>(null);
 	const [currentUri, setCurrentUri] = useState<string>("");
 	const [entries, setEntries] = useState<DirectoryEntry[]>([]);
 	// Contents of folders loaded in the tree, by URI. Kept across root changes: moving the root
@@ -154,7 +158,7 @@ export function App() {
 			const msg = event.data;
 			switch (msg.type) {
 				case "initialDirectory":
-					setHome({ uri: msg.uri, isWorkspace: msg.isWorkspace });
+					setHome({ uri: msg.uri, isWorkspace: msg.isWorkspace, canReveal: msg.canReveal });
 					navigate(msg.uri);
 					break;
 				case "directoryContents": {
@@ -256,6 +260,7 @@ export function App() {
 				showHidden={showHidden}
 				onNavigate={navigate}
 				onNavigateUp={navigateUp}
+				canReveal={home?.canReveal ?? false}
 				actions={actions}
 			/>
 			{menu && (
