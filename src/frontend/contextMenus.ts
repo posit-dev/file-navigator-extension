@@ -2,10 +2,10 @@
 // folder), and the toolbar's "…" menu.
 // Labels and shortcut hints follow the OS, as VS Code's own menus do.
 import type { FileAction } from "../protocol";
-import type { MenuItem, MenuSection } from "./Menu";
-import type { DirectoryEntry, ViewMode } from "./types";
+import type { DirectoryEntry, MenuItem, MenuSection, ViewMode } from "./types";
 
-const ua = navigator.userAgent;
+// No `navigator` in the extension host, where the tests run.
+const ua = typeof navigator === "undefined" ? "" : navigator.userAgent;
 const isMac = ua.includes("Macintosh");
 const isWindows = ua.includes("Windows");
 
@@ -18,23 +18,28 @@ export const REVEAL_LABEL = isMac
 		: "Open Containing Folder";
 
 /** The keyboard shortcuts the hints advertise, matched against a key event on a row. */
-export function shortcutCommand(e: {
-	key: string;
-	code: string;
-	metaKey: boolean;
-	ctrlKey: boolean;
-	altKey: boolean;
-	shiftKey: boolean;
-}): "copyPath" | "copyRelativePath" | "reveal" | "delete" | "openToSide" | null {
+export function shortcutCommand(
+	e: {
+		key: string;
+		code: string;
+		metaKey: boolean;
+		ctrlKey: boolean;
+		altKey: boolean;
+		shiftKey: boolean;
+	},
+	canReveal: boolean,
+): "copyPath" | "copyRelativePath" | "reveal" | "delete" | "openToSide" | null {
 	if (isMac) {
 		if (e.metaKey && e.altKey && e.code === "KeyC") {
 			return e.shiftKey ? "copyRelativePath" : "copyPath";
 		}
-		if (e.metaKey && e.altKey && e.code === "KeyR") return "reveal";
+		if (e.metaKey && e.altKey && e.code === "KeyR") return canReveal ? "reveal" : null;
 		if (e.metaKey && e.key === "Backspace") return "delete";
 	} else {
 		if (e.shiftKey && e.altKey && !e.ctrlKey && e.code === "KeyC") return "copyPath";
-		if (e.shiftKey && e.altKey && !e.ctrlKey && e.code === "KeyR") return "reveal";
+		if (e.shiftKey && e.altKey && !e.ctrlKey && e.code === "KeyR") {
+			return canReveal ? "reveal" : null;
+		}
 	}
 	if (e.key === "Delete" && !e.shiftKey) return "delete";
 	if (e.ctrlKey && !e.metaKey && e.key === "Enter") return "openToSide";
@@ -44,6 +49,8 @@ export function shortcutCommand(e: {
 /** What the menus can do; DirectoryView supplies these. */
 export type MenuCommands = {
 	mode: ViewMode;
+	/** Whether "Reveal in Finder" works here: not in a browser or a remote window. */
+	canReveal: boolean;
 	open: (entry: DirectoryEntry, toSide?: boolean) => void;
 	navigate: (uri: string) => void;
 	run: (action: FileAction, uri: string) => void;
@@ -81,12 +88,16 @@ export function entryMenu(entry: DirectoryEntry, c: MenuCommands): MenuSection[]
 					},
 				],
 		[
-			{
-				id: "reveal",
-				label: REVEAL_LABEL,
-				shortcut: shortcut("⌥⌘R", "Shift+Alt+R"),
-				onSelect: run("reveal"),
-			},
+			...(c.canReveal
+				? [
+						{
+							id: "reveal",
+							label: REVEAL_LABEL,
+							shortcut: shortcut("⌥⌘R", "Shift+Alt+R"),
+							onSelect: run("reveal"),
+						},
+					]
+				: []),
 			{ id: "openTerminal", label: "Open in Integrated Terminal", onSelect: run("openTerminal") },
 		],
 		[
@@ -131,7 +142,7 @@ export function folderMenu(folderUri: string, c: MenuCommands): MenuSection[] {
 			{ id: "newFolder", label: "New Folder…", onSelect: () => c.create("directory", undefined) },
 		],
 		[
-			{ id: "reveal", label: REVEAL_LABEL, onSelect: run("reveal") },
+			...(c.canReveal ? [{ id: "reveal", label: REVEAL_LABEL, onSelect: run("reveal") }] : []),
 			{ id: "openTerminal", label: "Open in Integrated Terminal", onSelect: run("openTerminal") },
 			{ id: "findInFolder", label: "Find in Folder…", onSelect: run("findInFolder") },
 		],

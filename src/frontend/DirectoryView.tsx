@@ -97,6 +97,8 @@ type DirectoryViewProps = {
 	showHidden: boolean;
 	onNavigate: (uri: string) => void;
 	onNavigateUp: () => void;
+	/** Whether to offer "Reveal in Finder" (the backend says; not in a browser or remote window). */
+	canReveal: boolean;
 	actions: FileActions;
 };
 
@@ -152,6 +154,7 @@ export function DirectoryView({
 	showHidden,
 	onNavigate,
 	onNavigateUp,
+	canReveal,
 	actions,
 }: DirectoryViewProps) {
 	// The entries by tree path (and back), read by the decoration renderer and event handlers (the
@@ -185,6 +188,8 @@ export function DirectoryView({
 	const shownUri = useRef<string | null>(null);
 	const modeRef = useRef(mode);
 	modeRef.current = mode;
+	const canRevealRef = useRef(canReveal);
+	canRevealRef.current = canReveal;
 	const filterRef = useRef(filter);
 	filterRef.current = filter;
 	const onExpandedChangeRef = useRef(onExpandedChange);
@@ -441,6 +446,7 @@ export function DirectoryView({
 
 	const commands: MenuCommands = {
 		mode,
+		canReveal,
 		open: (entry, toSide) => actions.open(entry.uri, toSide),
 		navigate: onNavigate,
 		run: actions.run,
@@ -490,7 +496,7 @@ export function DirectoryView({
 				onNavigateUp();
 				return;
 			}
-			const command = shortcutCommand(event);
+			const command = shortcutCommand(event, canRevealRef.current);
 			const focusedPath = model.getFocusedPath();
 			const entry = focusedPath === null ? undefined : entriesByPath.current.get(focusedPath);
 			if (command === null || entry === undefined) return;

@@ -31,7 +31,8 @@ file-navigator-extension/
     │   ├── extension.test.ts # Integration tests (Mocha TDD UI, run inside VS Code)
     │   ├── openFile.test.ts # Integration tests: images, SVG, and notebooks open in their own editors
     │   ├── treeLayout.test.ts # Unit tests for layoutTree (sorting, nesting, hidden files)
-    │   └── format.test.ts   # Unit tests for size and date formatting
+    │   ├── format.test.ts   # Unit tests for size and date formatting
+    │   └── contextMenus.test.ts # Unit tests: the menus and shortcut drop reveal when it's unavailable
     └── frontend/
         ├── main.tsx         # React entry point
         ├── App.tsx          # Root component: state, view mode, message dispatch, saved webview state
@@ -115,7 +116,7 @@ Webview → Extension:
   { type: "create", parentUri: string, name: string, kind: "file" | "directory" }
 
 Extension → Webview:
-  { type: "initialDirectory", uri: string, isWorkspace: boolean }  // also the Home button's target
+  { type: "initialDirectory", uri: string, isWorkspace: boolean, canReveal: boolean }  // also the Home button's target; canReveal is false in a browser or remote window
   { type: "directoryContents", requestId, uri, entries, parentUri, breadcrumbs }
   { type: "directoryError", requestId, uri, error }
   { type: "childrenContents", uri, entries }

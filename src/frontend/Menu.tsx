@@ -5,17 +5,9 @@ import { Check } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-export type MenuItem = {
-	id: string;
-	label: string;
-	shortcut?: string;
-	disabled?: boolean;
-	/** A checkable item: true/false shows its state; undefined is a plain item. */
-	checked?: boolean;
-	onSelect: () => void;
-};
-/** Sections are separated by a rule. */
-export type MenuSection = MenuItem[];
+import type { MenuItem, MenuSection } from "./types";
+
+export type { MenuItem, MenuSection };
 
 /** Least distance from the viewport edges. */
 const EDGE = 4;
